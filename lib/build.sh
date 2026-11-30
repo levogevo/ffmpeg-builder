@@ -379,7 +379,7 @@ libfribidi        1.0.16       tar.xz    https://github.com/fribidi/fribidi/rele
 libfreetype       2.14.1       tar.xz    https://downloads.sourceforge.net/freetype/freetype-${ver}.${ext} bzip,libpng,zlib,brotli,libharfbuzzNFTP
 libharfbuzz       12.3.0       tar.xz    https://github.com/harfbuzz/harfbuzz/releases/download/${ver}/harfbuzz-${ver}.${ext} libfreetype
 libopenjpeg       2.5.4        tar.gz    https://github.com/uclouvain/openjpeg/archive/refs/tags/v${ver}.${ext} libtiff,lcms2
-vapoursynth       80           tar.gz    https://github.com/vapoursynth/vapoursynth/archive/refs/tags/R${ver}.${ext}
+vapoursynth       82           tar.gz    https://github.com/vapoursynth/vapoursynth/archive/refs/tags/R${ver}.${ext}
 libsvtav1         4.3.0        tar.gz    https://github.com/AOMediaCodec/SVT-AV1/archive/refs/tags/v${ver}.${ext}
 libsvtav1_hdr     4.3.0        tar.gz    https://github.com/juliobbv-p/svt-av1-hdr/archive/refs/tags/v${ver}.${ext} dovi_tool,hdr10plus_tool,cpuinfo
 libsvtav1_ess     4.0.1        tar.gz    https://github.com/nekotrix/SVT-AV1-Essential/archive/refs/tags/v${ver}-Essential.${ext} dovi_tool,hdr10plus_tool,cpuinfo
@@ -405,7 +405,7 @@ cpuinfo           main         git       https://github.com/pytorch/cpuinfo/
 libjpeg           3.0.3        tar.gz    https://github.com/winlibs/libjpeg/archive/refs/tags/libjpeg-turbo-${ver}.${ext}
 glslang           16.0.0       tar.gz    https://github.com/KhronosGroup/glslang/archive/refs/tags/${ver}.${ext} spirv_tools
 libnuma           2.0.19       tar.gz    https://github.com/numactl/numactl/archive/refs/tags/v${ver}.${ext}
-dovi_tool         2.3.1        tar.gz    https://github.com/quietvoid/dovi_tool/archive/refs/tags/${ver}.${ext}
+dovi_tool         2.3.4        tar.gz    https://github.com/quietvoid/dovi_tool/archive/refs/tags/${ver}.${ext}
 libcrypto         3.6.1        tar.gz    https://github.com/openssl/openssl/archive/refs/tags/openssl-${ver}.${ext} brotli,zlib,zstd
 libdeflate        1.25         tar.gz    https://github.com/ebiggers/libdeflate/archive/refs/tags/v${ver}.${ext} zlib
 libunibreak       6.1          tar.gz    https://github.com/adah1972/libunibreak/releases/download/libunibreak_${ver//./_}/libunibreak-${ver}.${ext}
@@ -424,7 +424,7 @@ libplacebo        7.351.0      tar.gz    https://github.com/haasn/libplacebo/arc
     # encode deps
     BUILDS_CONF+='
 supmover          2.5.2        tar.gz    https://github.com/MonoS/SupMover/archive/refs/tags/v${ver}.${ext}
-vs_bestsource     21           tar.gz    https://github.com/vapoursynth/bestsource/archive/refs/tags/R${ver}.${ext} ffmpeg,vapoursynth,xxhash,libnuma
+vs_bestsource     23           tar.gz    https://github.com/vapoursynth/bestsource/archive/refs/tags/R${ver}.${ext} ffmpeg,vapoursynth,xxhash,libnuma
 vs_mvtools        29           tar.gz    https://github.com/dubhatervapoursynth/vapoursynth-mvtools/archive/refs/tags/v${ver//29/29_2}.${ext} vapoursynth,fftw
 vs_mvutensils     9            tar.gz    https://github.com/myrsloik/mvutensils/archive/refs/tags/v${ver}.${ext} vapoursynth,fftw
 '
@@ -493,12 +493,12 @@ encode            0            git       NULL ffmpeg,libsvtav1_hdr,libopus,vs_be
     # set dependencies array
     # ffmpeg dependencies are everything enabled
     if [[ ${build} == 'ffmpeg' ]]; then
-        # shellcheck disable=SC2206
         # shellcheck disable=SC2153
-        deps=(${ENABLE})
+        read -r -a deps <<< "${ENABLE}"
     else
-        # shellcheck disable=SC2206
-        deps=(${deps//,/ })
+        # deps not an array during expansion
+        # shellcheck disable=SC2128
+        IFS=',' read -r -a deps <<< "${deps}"
     fi
     # set extracted directory
     if [[ ${ext} == 'git' ]]; then
@@ -774,7 +774,7 @@ build() {
 
     do_build encode || return 1
 
-    # skip packaging on PGO generate run
+    # early return on PGO generate run
     if [[ ${PGO} == 'ON' && ${PGO_RUN} == 'generate' ]]; then
         PATH="${BINDIR}:${PATH}" gen_profdata
         return $?
