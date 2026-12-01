@@ -668,6 +668,14 @@ print_opt_map() {
     echo
 }
 
+get_pipx_venv_path() {
+    local pkg="$1"
+
+    local venv
+    venv="$(pipx environment --value PIPX_LOCAL_VENVS)/${pkg}" || return 1
+    echo "${venv}"
+}
+
 get_pipx_pkg_path() {
     local pkg="$1"
 

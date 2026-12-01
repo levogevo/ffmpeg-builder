@@ -381,7 +381,7 @@ libharfbuzz       12.3.0       tar.xz    https://github.com/harfbuzz/harfbuzz/re
 libopenjpeg       2.5.4        tar.gz    https://github.com/uclouvain/openjpeg/archive/refs/tags/v${ver}.${ext} libtiff,lcms2
 vapoursynth       82           tar.gz    https://github.com/vapoursynth/vapoursynth/archive/refs/tags/R${ver}.${ext}
 libsvtav1         4.3.0        tar.gz    https://github.com/AOMediaCodec/SVT-AV1/archive/refs/tags/v${ver}.${ext}
-libsvtav1_hdr     4.3.0        tar.gz    https://github.com/juliobbv-p/svt-av1-hdr/archive/refs/tags/v${ver}.${ext} dovi_tool,hdr10plus_tool,cpuinfo
+libsvtav1_hdr     4.3.1        tar.gz    https://github.com/juliobbv-p/svt-av1-hdr/archive/refs/tags/v${ver}.${ext} dovi_tool,hdr10plus_tool,cpuinfo
 libsvtav1_ess     4.0.1        tar.gz    https://github.com/nekotrix/SVT-AV1-Essential/archive/refs/tags/v${ver}-Essential.${ext} dovi_tool,hdr10plus_tool,cpuinfo
 libsvtav1_psy     3.0.2-B      tar.gz    https://github.com/BlueSwordM/svt-av1-psyex/archive/refs/tags/v${ver}.${ext} dovi_tool,hdr10plus_tool,cpuinfo
 libfontconfig     2.18.3       tar.xz    https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/${ver}/fontconfig-${ver}.${ext} libharfbuzz,expat,brotli
@@ -494,11 +494,11 @@ encode            0            git       NULL ffmpeg,libsvtav1_hdr,libopus,vs_be
     # ffmpeg dependencies are everything enabled
     if [[ ${build} == 'ffmpeg' ]]; then
         # shellcheck disable=SC2153
-        read -r -a deps <<< "${ENABLE}"
+        read -r -a deps <<<"${ENABLE}"
     else
         # deps not an array during expansion
         # shellcheck disable=SC2128
-        IFS=',' read -r -a deps <<< "${deps}"
+        IFS=',' read -r -a deps <<<"${deps}"
     fi
     # set extracted directory
     if [[ ${ext} == 'git' ]]; then
@@ -561,7 +561,11 @@ download_release() {
         # download archive if not present
         if ! test -f "${wgetOut}"; then
             echo_info "downloading ${build} version ${ver}"
-            echo_if_fail wget "${url}" -O "${wgetOut}"
+            for try in {1..5}; do
+                echo_if_fail wget "${url}" -O "${wgetOut}" && break
+                echo_warn "try ${try} failed, retrying..."
+                sleep "${try}"
+            done
         fi
 
         # create new build directory
@@ -1388,7 +1392,11 @@ meta_pipx_inject_build() {
         modLDFLAGS='-Wl,--exclude-libs,ALL'
     fi
 
-    CXXFLAGS="${CXXFLAGS} -include exception" \
+    local venvBinDir
+    venvBinDir="$(get_pipx_venv_path "${environment}")/bin" || return 1
+
+    PATH="${venvBinDir}:${PATH}" \
+        CXXFLAGS="${CXXFLAGS} -include exception" \
         LDFLAGS="${LDFLAGS} ${modLDFLAGS}" \
         pipx inject \
         --force \
@@ -1408,10 +1416,11 @@ build_vapoursynth() {
         . || return 1
 
     # add plugin build dependencies
-    pipx inject vapoursynth \
+    pipx inject --force vapoursynth \
         meson-python \
         wheel \
-        setuptools || return 1
+        setuptools \
+        cython || return 1
 
     local installDir
     installDir="$(get_pipx_pkg_path vapoursynth)"
