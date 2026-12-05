@@ -493,8 +493,8 @@ encode            0            git       NULL ffmpeg,libsvtav1_hdr,libopus,vs_be
     # set dependencies array
     # ffmpeg dependencies are everything enabled
     if [[ ${build} == 'ffmpeg' ]]; then
-        # shellcheck disable=SC2153
-        read -r -a deps <<<"${ENABLE}"
+        # shellcheck disable=SC2153 disable=SC2206
+        deps=(${ENABLE})
     else
         # deps not an array during expansion
         # shellcheck disable=SC2128
