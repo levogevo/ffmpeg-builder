@@ -374,7 +374,7 @@ libdav1d          1.5.3        tar.xz    https://downloads.videolan.org/videolan
 libbluray         1.4.1        tar.xz    https://download.videolan.org/pub/videolan/libbluray/${ver}/libbluray-${ver}.${ext} libfontconfig,libfreetype,libxml2
 libsnappy         1.2.2        tar.gz    https://github.com/google/snappy/archive/refs/tags/${ver}.${ext}
 libvorbis         1.3.7        tar.xz    https://github.com/xiph/vorbis/releases/download/v${ver}/libvorbis-${ver}.${ext} libogg,cmake3
-libmp3lame        3.100        tar.gz    https://pilotfiber.dl.sourceforge.net/project/lame/lame/${ver}/lame-${ver}.${ext}
+libmp3lame        4.0          tar.gz    https://downloads.sourceforge.net/project/lame/lame/${ver}/lame-${ver}.${ext}
 libfribidi        1.0.16       tar.xz    https://github.com/fribidi/fribidi/releases/download/v${ver}/fribidi-${ver}.${ext}
 libfreetype       2.14.1       tar.xz    https://downloads.sourceforge.net/freetype/freetype-${ver}.${ext} bzip,libpng,zlib,brotli,libharfbuzzNFTP
 libharfbuzz       12.3.0       tar.xz    https://github.com/harfbuzz/harfbuzz/releases/download/${ver}/harfbuzz-${ver}.${ext} libfreetype
@@ -1522,10 +1522,10 @@ build_libx264() {
 }
 
 build_libmp3lame() {
-    CC="${CC} ${USE_LD_FLAG}" \
-        meta_configure_build \
+    meta_configure_build \
         --enable-nasm \
-        --disable-frontend || return 1
+        --disable-frontend \
+        --disable-decoder || return 1
     sanitize_sysroot_libs libmp3lame || return 1
 }
 
