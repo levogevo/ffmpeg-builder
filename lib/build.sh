@@ -358,61 +358,61 @@ ffmpeg            9.1          tar.gz    https://github.com/FFmpeg/FFmpeg/archiv
 '
     # ffmpeg --enable packages
     BUILDS_CONF+='
-lcms2             2.18         tar.gz    https://github.com/mm2/Little-CMS/archive/refs/tags/lcms${ver}.${ext} libtiff,libjpeg
-libaom            3.13.1       tar.gz    https://storage.googleapis.com/aom-releases/libaom-${ver}.${ext}
-libass            0.17.4       tar.xz    https://github.com/libass/libass/releases/download/${ver}/libass-${ver}.${ext} libfontconfig,libfreetype,libharfbuzz,libfribidi,libunibreak,libxml2,xz
-libvpx            1.16.0       tar.gz    https://github.com/webmproject/libvpx/archive/refs/tags/v${ver}.${ext}
-libjxl            v0.11.2      git       https://github.com/libjxl/libjxl brotli,libpng,libwebp
-libxml2           2.15.1       tar.gz    https://github.com/GNOME/libxml2/archive/refs/tags/v${ver}.${ext}
+lcms2             2.20         tar.gz    https://github.com/mm2/Little-CMS/archive/refs/tags/lcms${ver}.${ext} libtiff,libjpeg
+libaom            3.15.3       tar.gz    https://storage.googleapis.com/aom-releases/libaom-${ver}.${ext}
+libass            0.17.5       tar.xz    https://github.com/libass/libass/releases/download/${ver}/libass-${ver}.${ext} libfontconfig,libfreetype,libharfbuzz,libfribidi,libunibreak,libxml2,xz
+libvpx            1.17.0       tar.gz    https://github.com/webmproject/libvpx/archive/refs/tags/v${ver}.${ext}
+libjxl            v0.13.0      git       https://github.com/libjxl/libjxl brotli,libpng,libwebp
+libxml2           2.15.4       tar.gz    https://github.com/GNOME/libxml2/archive/refs/tags/v${ver}.${ext}
 libvmaf           3.0.0        tar.gz    https://github.com/Netflix/vmaf/archive/refs/tags/v${ver}.${ext}
 libx264           master       git       https://code.videolan.org/videolan/x264.git
-libx265           4.1          tar.gz    http://ftp.videolan.org/pub/videolan/x265/x265_${ver}.${ext} libnuma,cmake3
+libx265           4.2          tar.gz    http://ftp.videolan.org/pub/videolan/x265/x265_${ver}.${ext} libnuma,cmake3
 libwebp           1.6.0        tar.gz    https://github.com/webmproject/libwebp/archive/refs/tags/v${ver}.${ext} libpng,libjpeg
 libopus           1.6.1        tar.gz    https://github.com/xiph/opus/archive/refs/tags/v${ver}.${ext}
 librav1e          0.8.1        tar.gz    https://github.com/xiph/rav1e/archive/refs/tags/v${ver}.${ext}
-libdav1d          1.5.3        tar.xz    https://downloads.videolan.org/videolan/dav1d/${ver}/dav1d-${ver}.${ext}
-libbluray         1.4.1        tar.xz    https://download.videolan.org/pub/videolan/libbluray/${ver}/libbluray-${ver}.${ext} libfontconfig,libfreetype,libxml2
-libsnappy         1.2.2        tar.gz    https://github.com/google/snappy/archive/refs/tags/${ver}.${ext}
+libdav1d          1.5.5        tar.xz    https://downloads.videolan.org/videolan/dav1d/${ver}/dav1d-${ver}.${ext}
+libbluray         1.5.0        tar.xz    https://download.videolan.org/pub/videolan/libbluray/${ver}/libbluray-${ver}.${ext} libfontconfig,libfreetype,libxml2
+libsnappy         1.3.1        tar.gz    https://github.com/google/snappy/archive/refs/tags/${ver}.${ext}
 libvorbis         1.3.7        tar.xz    https://github.com/xiph/vorbis/releases/download/v${ver}/libvorbis-${ver}.${ext} libogg,cmake3
 libmp3lame        4.0          tar.gz    https://downloads.sourceforge.net/project/lame/lame/${ver}/lame-${ver}.${ext}
-libfribidi        1.0.16       tar.xz    https://github.com/fribidi/fribidi/releases/download/v${ver}/fribidi-${ver}.${ext}
-libfreetype       2.14.1       tar.xz    https://downloads.sourceforge.net/freetype/freetype-${ver}.${ext} bzip,libpng,zlib,brotli,libharfbuzzNFTP
-libharfbuzz       12.3.0       tar.xz    https://github.com/harfbuzz/harfbuzz/releases/download/${ver}/harfbuzz-${ver}.${ext} libfreetype
+libfribidi        1.0.18       tar.xz    https://github.com/fribidi/fribidi/releases/download/v${ver}/fribidi-${ver}.${ext}
+libfreetype       2.15.0       tar.gz    https://downloads.sourceforge.net/project/freetype/freetype2/${ver}/freetype-${ver}.${ext} bzip,libpng,zlib,brotli,libharfbuzzNFTP
+libharfbuzz       15.2.0       tar.xz    https://github.com/harfbuzz/harfbuzz/releases/download/${ver}/harfbuzz-${ver}.${ext} libfreetype
 libopenjpeg       2.5.4        tar.gz    https://github.com/uclouvain/openjpeg/archive/refs/tags/v${ver}.${ext} libtiff,lcms2
 vapoursynth       82           tar.gz    https://github.com/vapoursynth/vapoursynth/archive/refs/tags/R${ver}.${ext}
-libsvtav1         4.3.0        tar.gz    https://github.com/AOMediaCodec/SVT-AV1/archive/refs/tags/v${ver}.${ext}
+libsvtav1         4.3.1        tar.gz    https://github.com/AOMediaCodec/SVT-AV1/archive/refs/tags/v${ver}.${ext}
 libsvtav1_hdr     4.3.1        tar.gz    https://github.com/juliobbv-p/svt-av1-hdr/archive/refs/tags/v${ver}.${ext} dovi_tool,hdr10plus_tool,cpuinfo
 libsvtav1_ess     4.0.1        tar.gz    https://github.com/nekotrix/SVT-AV1-Essential/archive/refs/tags/v${ver}-Essential.${ext} dovi_tool,hdr10plus_tool,cpuinfo
 libsvtav1_psy     3.0.2-B      tar.gz    https://github.com/BlueSwordM/svt-av1-psyex/archive/refs/tags/v${ver}.${ext} dovi_tool,hdr10plus_tool,cpuinfo
-libfontconfig     2.18.3       tar.xz    https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/${ver}/fontconfig-${ver}.${ext} libharfbuzz,expat,brotli
+libfontconfig     2.18.4       tar.xz    https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/${ver}/fontconfig-${ver}.${ext} libharfbuzz,expat,brotli
 '
     # dependencies
     BUILDS_CONF+='
-xz                5.8.2        tar.xz    https://github.com/tukaani-project/xz/releases/download/v${ver}/xz-${ver}.${ext}
+xz                5.8.5        tar.xz    https://github.com/tukaani-project/xz/releases/download/v${ver}/xz-${ver}.${ext}
 glad              2.0.8        tar.gz    https://github.com/Dav1dde/glad/archive/refs/tags/v${ver}.${ext}
-zlib              1.3.1        tar.gz    https://github.com/madler/zlib/archive/refs/tags/v${ver}.${ext}
-zstd              1.5.7        tar.gz    https://github.com/facebook/zstd/archive/refs/tags/v${ver}.${ext}
+zlib              1.4          tar.gz    https://github.com/madler/zlib/archive/refs/tags/v${ver}.${ext}
+zstd              1.6.0        tar.gz    https://github.com/facebook/zstd/archive/refs/tags/v${ver}.${ext}
 bzip              master       git       https://github.com/libarchive/bzip2.git
 mold              2.42.1       tar.gz    https://github.com/rui314/mold/archive/refs/tags/v${ver}.${ext}
-expat             2.7.3        tar.xz    https://github.com/libexpat/libexpat/releases/download/R_${ver//./_}/expat-${ver}.${ext}
+expat             2.11.0       tar.xz    https://github.com/libexpat/libexpat/releases/download/R_${ver//./_}/expat-${ver}.${ext}
 meson             1.12.0       tar.gz    https://github.com/mesonbuild/meson/archive/refs/tags/${ver}.${ext}
-brotli            1.2.0        tar.gz    https://github.com/google/brotli/archive/refs/tags/v${ver}.${ext}
+brotli            1.2.1        tar.gz    https://github.com/google/brotli/archive/refs/tags/v${ver}.${ext}
 cmake3            3.31.8       tar.gz    https://github.com/Kitware/CMake/archive/refs/tags/v${ver}.${ext}
 libogg            1.3.6        tar.xz    https://github.com/xiph/ogg/releases/download/v${ver}/libogg-${ver}.${ext}
-libpng            1.6.53       tar.gz    https://github.com/pnggroup/libpng/archive/refs/tags/v${ver}.${ext} zlib
-libtiff           4.7.1        tar.gz    https://github.com/libsdl-org/libtiff/archive/refs/tags/v${ver}.${ext} libwebp,libdeflate,xz,zstd
+libpng            1.6.59       tar.gz    https://github.com/pnggroup/libpng/archive/refs/tags/v${ver}.${ext} zlib
+libtiff           4.7.2        tar.gz    https://github.com/libsdl-org/libtiff/archive/refs/tags/v${ver}.${ext} libwebp,libdeflate,xz,zstd
 cpuinfo           main         git       https://github.com/pytorch/cpuinfo/
-libjpeg           3.0.3        tar.gz    https://github.com/winlibs/libjpeg/archive/refs/tags/libjpeg-turbo-${ver}.${ext}
+libjpeg           3.2.1        tar.gz    https://github.com/winlibs/libjpeg/archive/refs/tags/libjpeg-turbo-${ver}.${ext}
 glslang           16.0.0       tar.gz    https://github.com/KhronosGroup/glslang/archive/refs/tags/${ver}.${ext} spirv_tools
 libnuma           2.0.19       tar.gz    https://github.com/numactl/numactl/archive/refs/tags/v${ver}.${ext}
 dovi_tool         2.3.4        tar.gz    https://github.com/quietvoid/dovi_tool/archive/refs/tags/${ver}.${ext}
 libcrypto         3.6.1        tar.gz    https://github.com/openssl/openssl/archive/refs/tags/openssl-${ver}.${ext} brotli,zlib,zstd
-libdeflate        1.25         tar.gz    https://github.com/ebiggers/libdeflate/archive/refs/tags/v${ver}.${ext} zlib
-libunibreak       6.1          tar.gz    https://github.com/adah1972/libunibreak/releases/download/libunibreak_${ver//./_}/libunibreak-${ver}.${ext}
+libdeflate        1.27         tar.gz    https://github.com/ebiggers/libdeflate/archive/refs/tags/v${ver}.${ext} zlib
+libunibreak       8.0.1        tar.gz    https://github.com/adah1972/libunibreak/releases/download/libunibreak_${ver//./_}/libunibreak-${ver}.${ext}
 spirv_tools       2025.4       tar.gz    https://github.com/KhronosGroup/SPIRV-Tools/archive/refs/tags/v${ver}.${ext} spirv_headers
 spirv_headers     1.4.328.1    tar.gz    https://github.com/KhronosGroup/SPIRV-Headers/archive/refs/tags/vulkan-sdk-${ver}.${ext}
 hdr10plus_tool    1.7.2        tar.gz    https://github.com/quietvoid/hdr10plus_tool/archive/refs/tags/${ver}.${ext}
-libharfbuzzNFTP   12.3.0       tar.xz    https://github.com/harfbuzz/harfbuzz/releases/download/${ver}/harfbuzz-${ver}.${ext}
+libharfbuzzNFTP   15.2.0       tar.xz    https://github.com/harfbuzz/harfbuzz/releases/download/${ver}/harfbuzz-${ver}.${ext} libpng
 xxhash            dev          git       https://github.com/Cyan4973/xxHash.git
 fftw              3.3.11       tar.gz    https://fftw.org/fftw-${ver}.${ext}
 '
@@ -596,6 +596,8 @@ download_release() {
             fi
             localHEAD="$(git rev-parse HEAD)"
             if [[ ${localHEAD} != "${remoteHEAD}" ]]; then
+                echo_warn "local HEAD (${localHEAD})"
+                echo_warn "remote HEAD (${remoteHEAD})"
                 echo_exit "could not update git for ${build}"
             fi
         ) || return 1
@@ -891,12 +893,14 @@ meta_cargoc_build() {
     local newCflags="${CFLAGS//${LTO_FLAG}/}"
     newCflags="${newCflags//${PGO_FLAG}/}"
 
+    # detect host and set appropriate linker
+    read -r _ host <<<"$(rustc -vV | grep 'host: ')"
+    host="${host//-/_}"
+    eval "export CARGO_TARGET_${host^^}_LINKER=${CC}"
+
     CFLAGS="${newCflags}" cargo cinstall \
         --destdir "${destdir}" \
         "${CARGO_CINSTALL_FLAGS[@]}" || return 1
-    # cargo cinstall destdir prepends with entire prefix
-    # this breaks windows with msys path augmentation
-    # so recurse into directories until sysroot is there
     install_local_destdir "${destdir}" || return 1
 }
 
@@ -1054,6 +1058,7 @@ build_libjpeg() {
 
 build_libpng() {
     meta_cmake_build \
+        -DZLIB_ROOT="${PREFIX}" \
         -DPNG_TESTS=OFF \
         -DPNG_TOOLS=OFF || return 1
     sanitize_sysroot_libs libpng || return 1
@@ -1330,14 +1335,14 @@ build_libfontconfig() {
 
 # harfbuzz No FreeType
 build_libharfbuzzNFTP() {
-    DISABLE_FREETYPE=1 build_libharfbuzz
+    build_libharfbuzz \
+        -D freetype=disabled
 }
 
 build_libharfbuzz() {
-    local addFlag
-    test "${DISABLE_FREETYPE}" -eq 1 && addFlag="-Dfreetype=disabled"
+    local addFlags=("$@")
 
-    meta_meson_build ${addFlag} \
+    meta_meson_build "${addFlags[@]}" \
         -D glib=disabled \
         -D docs=disabled \
         -D tests=disabled \

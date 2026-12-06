@@ -1,0 +1,17 @@
+diff --git a/scripts/cmake/genout.cmake.in b/scripts/cmake/genout.cmake.in
+index 242aa8a..f7b95e5 100644
+--- a/scripts/cmake/genout.cmake.in
++++ b/scripts/cmake/genout.cmake.in
+@@ -69,10 +69,10 @@ if(INPUTEXT STREQUAL ".c" AND OUTPUTEXT STREQUAL ".out")
+   endif()
+ 
+   execute_process(COMMAND "${CMAKE_C_COMPILER}" "-E"
++                          "-I${BINDIR}"
++                          "-I${SRCDIR}"
+                           ${CMAKE_C_FLAGS}
+                           ${PLATFORM_C_FLAGS}
+-                          "-I${SRCDIR}"
+-                          "-I${BINDIR}"
+                           ${INCLUDES}
+                           "-DPNGLIB_LIBNAME=PNG${PNGLIB_MAJOR}${PNGLIB_MINOR}_0"
+                           "-DPNGLIB_VERSION=${PNGLIB_VERSION}"

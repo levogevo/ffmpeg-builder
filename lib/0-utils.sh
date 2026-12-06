@@ -493,7 +493,8 @@ get_remote_head() {
     local url="$1"
     local build="$2"
     local ver="$3"
-    local remoteCommitFile="${TMP_DIR}/${build}-remote-head.txt"
+    local identifier="${build}-${ver}"
+    local remoteCommitFile="${TMP_DIR}/${identifier}-remote-head.txt"
     local date="$(get_date)"
     # want to cache the remote head for faster retrieval
     # and only get it once per day
