@@ -400,6 +400,8 @@ brotli            1.2.1        tar.gz    https://github.com/google/brotli/archiv
 cmake3            3.31.8       tar.gz    https://github.com/Kitware/CMake/archive/refs/tags/v${ver}.${ext}
 libogg            1.3.6        tar.xz    https://github.com/xiph/ogg/releases/download/v${ver}/libogg-${ver}.${ext}
 libpng            1.6.59       tar.gz    https://github.com/pnggroup/libpng/archive/refs/tags/v${ver}.${ext} zlib
+libyuv            stable       git       https://chromium.googlesource.com/libyuv/libyuv
+libavif           1.4.2        tar.gz    https://github.com/AOMediaCodec/libavif/archive/refs/tags/v${ver}.${ext} libsvtav1_hdr,libdav1d,zlib,libpng,libjpeg,libyuv,libxml2
 libtiff           4.7.2        tar.gz    https://github.com/libsdl-org/libtiff/archive/refs/tags/v${ver}.${ext} libwebp,libdeflate,xz,zstd
 cpuinfo           main         git       https://github.com/pytorch/cpuinfo/
 libjpeg           3.2.1        tar.gz    https://github.com/winlibs/libjpeg/archive/refs/tags/libjpeg-turbo-${ver}.${ext}
@@ -426,11 +428,11 @@ libplacebo        7.351.0      tar.gz    https://github.com/haasn/libplacebo/arc
 supmover          2.5.2        tar.gz    https://github.com/MonoS/SupMover/archive/refs/tags/v${ver}.${ext}
 vs_bestsource     23           tar.gz    https://github.com/vapoursynth/bestsource/archive/refs/tags/R${ver}.${ext} ffmpeg,vapoursynth,xxhash,libnuma
 vs_mvtools        29           tar.gz    https://github.com/dubhatervapoursynth/vapoursynth-mvtools/archive/refs/tags/v${ver//29/29_2}.${ext} vapoursynth,fftw
-vs_mvutensils     9            tar.gz    https://github.com/myrsloik/mvutensils/archive/refs/tags/v${ver}.${ext} vapoursynth,fftw
+vs_mvutensils     10           tar.gz    https://github.com/myrsloik/mvutensils/archive/refs/tags/v${ver}.${ext} vapoursynth,fftw
 '
     # meta build target
     BUILDS_CONF+='
-encode            0            git       NULL ffmpeg,libsvtav1_hdr,libopus,vs_bestsource,vs_mvtools,supmover
+encode            0            git       NULL ffmpeg,libsvtav1_hdr,libopus,vs_bestsource,vs_mvtools,vs_mvutensils,supmover
 '
 
     local supported_builds=()
@@ -1104,6 +1106,28 @@ build_libopenjpeg() {
     sanitize_sysroot_libs libopenjp2 || return 1
 }
 
+build_libyuv() {
+    meta_cmake_build \
+        -DCMAKE_POLICY_VERSION_MINIMUM=3.5 || return 1
+    sanitize_sysroot_libs libyuv || return 1
+}
+
+build_libavif() {
+    local flags=()
+    is_linux && flags+=("-DCMAKE_EXE_LINKER_FLAGS=${LDFLAGS_ARR[*]} -static")
+
+    meta_cmake_build \
+        -DAVIF_LIBXML2=ON \
+        -DAVIF_LIBXML2=SYSTEM \
+        -DAVIF_CODEC_SVT=ON \
+        -DAVIF_CODEC_SVT=SYSTEM \
+        -DAVIF_CODEC_DAV1D=ON \
+        -DAVIF_CODEC_DAV1D=SYSTEM \
+        -DAVIF_BUILD_APPS=ON \
+        "${flags[@]}" || return 1
+    sanitize_sysroot_libs libavif || return 1
+}
+
 build_libtiff() {
     meta_cmake_build \
         -Dtiff-tools=OFF \
@@ -1403,11 +1427,12 @@ meta_pipx_inject_build() {
     PATH="${venvBinDir}:${PATH}" \
         CXXFLAGS="${CXXFLAGS} -include exception" \
         LDFLAGS="${LDFLAGS} ${modLDFLAGS}" \
-        pipx inject \
-        --force \
-        --pip-args="--no-binary :all: --no-cache-dir --no-build-isolation" \
-        "${environment}" \
-        "${dependencies[@]}"
+        "${venvBinDir}/python" -m pip install \
+        --no-deps \
+        --no-binary :all: \
+        --no-cache-dir \
+        --no-build-isolation \
+        "${PWD}"
 }
 
 build_glad() {
