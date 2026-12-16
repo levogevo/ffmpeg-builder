@@ -17,7 +17,7 @@ package() {
 
     echo_info "packaging"
     set_compile_opts || return 1
-    cp "${PREFIX}/bin/{ffmpeg,ffprobe}"* "${pkgDir}/"
+    cp "${PREFIX}/bin/"{ffmpeg,ffprobe}* "${pkgDir}/" || return 1
 
     cd "${pkgDir}" || return 1
     local tarball="ffmpeg-build-${HOSTTYPE}-$(print_os).tar"
