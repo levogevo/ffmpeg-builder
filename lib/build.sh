@@ -606,15 +606,17 @@ download_release() {
 
         # create new build directory
         test -d "${extractedDir}" ||
-            cp -r "${download}" "${extractedDir}" || return 1
+            cp -R "${download}" "${extractedDir}" || return 1
     fi
 
     # check if the build has dependencies that need downloading
     (
         cd "${extractedDir}" || return 1
 
-        if test -f meson.build && grep -q subproject meson.build; then
-            echo_if_fail meson subprojects download || return 1
+        if [[ -f meson.build ]]; then
+            if grep -q subproject meson.build || [[ -d subprojects ]]; then
+                echo_if_fail meson subprojects download || return 1
+            fi
         else
             # early return, no changes
             return 0
