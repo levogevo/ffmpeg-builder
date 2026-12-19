@@ -17,72 +17,108 @@ if grainArg is None:
 input = inputArg
 grain = int(grainArg)
 
-# tunables
+# Single strength variable.
+#
+# encode passes grain = GRAIN * 10 (--grain 8 -> 80). strength = 1.0 at grain 80,
+# the value the defaults below were tuned at, so every source-sensitive tunable
+# is defined by this one variable: raise --grain for grainier/more noisy input,
+# lower it for cleaner input. The film-grain synthesis level of the encoder is
+# driven by the same value, so one number controls the whole pipeline.
+GRAIN_BASE = 80
+strength = max(grain, 0) / GRAIN_BASE
+
+
+def sdef(base):
+    return max(1, round(base * strength))
+
+
+# Analysis-only spatial blur that normalises grain-inflated SADs for vector
+# search. The grainer the source, the more the search needs it.
+if strength <= 1.25:
+    ANALYSIS_BLUR = 0
+elif strength <= 2.5:
+    ANALYSIS_BLUR = 1
+else:
+    ANALYSIS_BLUR = 2
+
 # Half-pixel motion (pel=2) keeps the motion search and super clips much
-# cheaper than quarter-pixel on this 4K source while preserving the same
-# visible detail after denoising.
+# cheaper than quarter-pixel on 4K while preserving the same visible detail.
 PEL = 2
 SUPER_SHARP = 2
 # MVUtensils filter mapping: 1 = bilinear, 2 = cubic.
 SUPER_RFILTER = 2
-
-# Build the pyramid over the chroma planes too, so the block matching has
-# colour information available.
 SUPER_CHROMA = True
 
 BLKSIZE = 8
 OVERLAP = 4
 # MVUtensils filter mapping: 2 = hexagon.
 SEARCH = 2
-
-# Search depth for the block matching, in both Analyse and the Recalculate
-# refinement pass.
 SEARCHPARAM = 2
 
 RECALC_BLKSIZE = 4
 RECALC_OVERLAP = 0
-# Explicit recalc threshold, decoupled from the film-grain argument: grain
-# synthesis and denoising are independent controls.
-RECALC_THSAD = 80
+# Recalculation threshold scales with strength: grainier input needs a more
+# permissive refine pass.
+RECALC_THSAD = sdef(80)
 
-# Number of frames on each side averaged by Degrain. Grain averages down as
-# 1/sqrt(n), and MVUtensils' Degrain supports radii beyond the old 5-pair
-# MVTools limit.
+# Frames on each side averaged by Degrain.
 DEGRAIN_FRAMES = 8
 
-# Degrain thresholds for the nearest references. Higher = smoother.
-DEGRAIN_THSAD = 260
-DEGRAIN_THSADC = 225
+# Degrain thresholds for the nearest references, scaled by strength.
+DEGRAIN_THSAD = sdef(260)
+DEGRAIN_THSADC = sdef(225)
 
-# Thresholds for the furthest references. Keeping these well below the near
-# thresholds makes distant frames contribute only where they match really
-# well, which removes residual grain in static areas without letting far
-# frames smear moving fine detail.
-DEGRAIN_THSAD2 = 60
-DEGRAIN_THSADC2 = 52
+# Thresholds for the furthest references stay well below the near ones so that
+# distant frames contribute only where they match really well: this removes
+# residual grain in static areas without smearing moving fine detail.
+DEGRAIN_THSAD2 = sdef(60)
+DEGRAIN_THSADC2 = sdef(52)
 
-# Vector search settings favouring coherent motion fields over noisy
-# per-block vectors.
+# Scene-change gate, also grain-sensitive: heavily grained frames can otherwise
+# be mistaken for scene changes and passed through unprocessed.
+DEGRAIN_THSCD1 = min(16000, sdef(400))
+DEGRAIN_THSCD2 = 51
+
+# Vector search settings favouring coherent motion fields.
 MVLAMBDA = 1000
 LSAD = 1200
 PNEW = 50
 
-# Detail re-injection: after temporal denoising, add back a fraction of the
-# source's high-frequency detail where real edges live. Flat areas keep the
-# fully denoised output, while textured regions (wrinkles, hair, eyes) recover
-# the structure the temporal average softened. The gradient mask ramps from 0
-# at DETAIL_MASK_LO to full at DETAIL_MASK_HI (10-bit Sobel values).
-DETAIL_AMOUNT = 25
+# Detail re-injection. The source's high-frequency band is added back where
+# real edges live, weighted by a Sobel mask. The amount shrinks with strength
+# (grainier sources would otherwise get their grain re-injected) and the mask
+# thresholds grow with strength. Thresholds are expressed for 10-bit Sobel
+# values and scaled to the actual bit depth below.
+DETAIL_AMOUNT = max(0, round(25 / strength))
 DETAIL_SIGMA = 2
-DETAIL_MASK_LO = 10
-DETAIL_MASK_HI = 40
+DETAIL_MASK_LO = round(10 * strength)
+DETAIL_MASK_HI = round(40 * strength)
 
 # source
 src = core.bs.VideoSource(input)
 
 # Analyse on an 8-bit copy: vectors store only block geometry and SAD, so the
-# lower-depth analysis is valid and noticeably faster on this 4K source.
-asrc = core.resize.Bilinear(src, format=vs.YUV420P8)
+# lower-depth analysis is valid and noticeably faster on 4K. The chroma
+# subsampling must be preserved: Degrain rejects vectors whose subsampling
+# does not match the render super (e.g. 4:2:2 or 4:4:4 sources).
+if src.format.color_family == vs.GRAY:
+    ana_fmt = vs.GRAY8
+elif src.format.subsampling_w == 0 and src.format.subsampling_h == 0:
+    ana_fmt = vs.YUV444P8
+elif src.format.subsampling_w == 1 and src.format.subsampling_h == 0:
+    ana_fmt = vs.YUV422P8
+else:
+    ana_fmt = vs.YUV420P8
+asrc = core.resize.Bilinear(src, format=ana_fmt)
+
+if ANALYSIS_BLUR > 0:
+    asrc = core.std.BoxBlur(
+        asrc,
+        hradius=ANALYSIS_BLUR,
+        vradius=ANALYSIS_BLUR,
+        hpasses=1,
+        vpasses=1,
+    )
 
 super_ana = core.mvu.Super(
     asrc,
@@ -105,8 +141,7 @@ vectors = core.mvu.AnalyseMany(
     lsad=LSAD,
     pnew=PNEW,
     chroma=SUPER_CHROMA,
-    # SATD block matching is slightly more accurate than plain SAD here and
-    # measured better encoded detail at the same settings.
+    # SATD block matching measured better encoded detail than plain SAD.
     satd=True,
 )
 
@@ -123,10 +158,9 @@ vectors = core.mvu.Recalculate(
     chroma=SUPER_CHROMA,
 )
 
-# Degrain must fetch reference pixels from the unblurred source. The motion
-# vectors only store block geometry and coordinates, so they can be reused with
-# a second super clip built from src. onelevel=True is enough because Degrain
-# only consumes the base level.
+# Degrain fetches reference pixels from the unblurred source. The vectors only
+# store block geometry and coordinates, so they can be reused with a second
+# super clip built from src. onelevel=True is enough here.
 super_src = core.mvu.Super(
     src,
     blksize=BLKSIZE,
@@ -144,6 +178,8 @@ de = core.mvu.Degrain(
     vectors,
     thsad=[DEGRAIN_THSAD, DEGRAIN_THSADC],
     thsad2=[DEGRAIN_THSAD2, DEGRAIN_THSADC2],
+    thscd1=DEGRAIN_THSCD1,
+    thscd2=DEGRAIN_THSCD2,
     planes=[0, 1, 2],
 )
 
@@ -161,12 +197,17 @@ hp = core.std.MakeDiff(
     planes=[0],
 )
 grad = core.std.Sobel(src, planes=[0])
-lo, hi = DETAIL_MASK_LO, DETAIL_MASK_HI
-# MakeDiff stores the difference around a mid-range offset (512 at 10-bit), so
-# the offset is subtracted before scaling. Only the luma expression changes;
-# chroma is passed through untouched.
+# MakeDiff stores the difference around a mid-range offset (128 at 8-bit,
+# 512 at 10-bit), and the mask thresholds are defined for 10-bit Sobel values,
+# so both are scaled to the actual bit depth of the source.
+bits = src.format.bits_per_sample
+peak = (1 << bits) - 1
+offset = 1 << (bits - 1)
+lo = DETAIL_MASK_LO * peak / 1023
+hi = DETAIL_MASK_HI * peak / 1023
+# Only the luma expression changes; chroma is passed through untouched.
 luma = (
-    f"x y 512 - z {lo} - {hi - lo} / 0 max 1 min * "
+    f"x y {offset} - z {lo:.4f} - {hi - lo:.4f} / 0 max 1 min * "
     f"{DETAIL_AMOUNT} * 100 / +"
 )
 de = core.std.Expr([de, hp, grad], [luma, "x", "x"])
