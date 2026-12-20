@@ -215,7 +215,7 @@ gen_video() {
 build_svtav1_color_params() {
     local file="$1"
     local json
-    json="$(get_stream_json "${file}" | jq -er '.frames[0]')"
+    json="$(get_stream_json "${file}" 0 | jq -er '.frames[0]')"
 
     local params=()
 
